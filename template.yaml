@@ -1,0 +1,391 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Product Service infrastructure for the Spring Boot API running on ECS Fargate
+
+Parameters:
+  ContainerImage:
+    Type: String
+    Default: 324674676323.dkr.ecr.us-east-1.amazonaws.com/product-service:latest
+    Description: ECR image URI for the product-service container
+  ContainerPort:
+    Type: Number
+    Default: 8080
+    Description: Port exposed by the Spring Boot container
+  DesiredCount:
+    Type: Number
+    Default: 2
+    Description: Number of ECS tasks to keep running
+  TaskCpu:
+    Type: String
+    Default: '512'
+    AllowedValues: ['256','512','1024','2048','4096']
+    Description: CPU units for the Fargate task
+  TaskMemory:
+    Type: String
+    Default: '1024'
+    AllowedValues: ['512','1024','2048','3072','4096','5120','6144','7168','8192','9216','10240','11264','12288','14336','16384','20480','24576','30720','36864']
+    Description: Memory (MiB) for the Fargate task
+  ProductTableName:
+    Type: String
+    Default: product-service-table
+    Description: DynamoDB table name used by the Product service
+  VpcCidr:
+    Type: String
+    Default: 10.0.0.0/16
+    Description: CIDR for the shared Product VPC
+  PublicSubnetACidr:
+    Type: String
+    Default: 10.0.10.0/24
+  PublicSubnetBCidr:
+    Type: String
+    Default: 10.0.11.0/24
+  PrivateSubnetACidr:
+    Type: String
+    Default: 10.0.1.0/24
+  PrivateSubnetBCidr:
+    Type: String
+    Default: 10.0.2.0/24
+  HealthCheckPath:
+    Type: String
+    Default: /actuator/health
+    Description: Path used by the ALB to verify container health
+  # Parameters beyond this point …
+
+Resources:
+  ProductVpc:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VpcCidr
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: ProductServiceVpc
+
+  ProductInternetGateway:
+    Type: AWS::EC2::InternetGateway
+
+  ProductVpcGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref ProductVpc
+      InternetGatewayId: !Ref ProductInternetGateway
+
+  ProductPublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProductVpc
+      CidrBlock: !Ref PublicSubnetACidr
+      MapPublicIpOnLaunch: true
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: ProductPublicSubnetA
+
+  ProductPublicSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProductVpc
+      CidrBlock: !Ref PublicSubnetBCidr
+      MapPublicIpOnLaunch: true
+      AvailabilityZone: !Select [1, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: ProductPublicSubnetB
+
+  ProductPublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref ProductVpc
+      Tags:
+        - Key: Name
+          Value: ProductPublicRouteTable
+
+  ProductPublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: ProductVpcGatewayAttachment
+    Properties:
+      RouteTableId: !Ref ProductPublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref ProductInternetGateway
+
+  ProductPublicSubnetARouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref ProductPublicRouteTable
+      SubnetId: !Ref ProductPublicSubnetA
+
+  ProductPublicSubnetBRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref ProductPublicRouteTable
+      SubnetId: !Ref ProductPublicSubnetB
+
+  ProductPrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProductVpc
+      CidrBlock: !Ref PrivateSubnetACidr
+      MapPublicIpOnLaunch: false
+      AvailabilityZone: !Select [0, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: ProductPrivateSubnetA
+
+  ProductPrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref ProductVpc
+      CidrBlock: !Ref PrivateSubnetBCidr
+      MapPublicIpOnLaunch: false
+      AvailabilityZone: !Select [1, !GetAZs '']
+      Tags:
+        - Key: Name
+          Value: ProductPrivateSubnetB
+
+  ProductPrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref ProductVpc
+      Tags:
+        - Key: Name
+          Value: ProductPrivateRouteTable
+
+  ProductNatEip:
+    Type: AWS::EC2::EIP
+    DependsOn: ProductInternetGateway
+    Properties:
+      Domain: vpc
+
+  ProductNatGateway:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId: !GetAtt ProductNatEip.AllocationId
+      SubnetId: !Ref ProductPublicSubnetA
+      Tags:
+        - Key: Name
+          Value: ProductNatGateway
+
+  ProductPrivateRoute:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref ProductPrivateRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref ProductNatGateway
+
+  ProductPrivateSubnetARouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref ProductPrivateRouteTable
+      SubnetId: !Ref ProductPrivateSubnetA
+
+  ProductPrivateSubnetBRouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref ProductPrivateRouteTable
+      SubnetId: !Ref ProductPrivateSubnetB
+
+  ProductLoadBalancerSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Security group for the internet-facing load balancer
+      VpcId: !Ref ProductVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  ProductServiceSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Security group for the ECS tasks running the Product service
+      VpcId: !Ref ProductVpc
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: !Ref ContainerPort
+          ToPort: !Ref ContainerPort
+          SourceSecurityGroupId: !Ref ProductLoadBalancerSecurityGroup
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          CidrIp: 0.0.0.0/0
+
+  ProductLoadBalancer:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: product-service-alb
+      Scheme: internet-facing
+      Subnets:
+        - !Ref ProductPublicSubnetA
+        - !Ref ProductPublicSubnetB
+      SecurityGroups:
+        - !Ref ProductLoadBalancerSecurityGroup
+      Type: application
+
+  ProductTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      HealthCheckPath: !Ref HealthCheckPath
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 3
+      TargetType: ip
+      Port: !Ref ContainerPort
+      Protocol: HTTP
+      VpcId: !Ref ProductVpc
+      Matcher:
+        HttpCode: '200-399'
+
+  ProductHttpListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref ProductLoadBalancer
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref ProductTargetGroup
+
+  ProductTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      TableName: !Ref ProductTableName
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+  ProductCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: product-service-cluster
+
+  ProductServiceLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/ecs/product-service
+      RetentionInDays: 14
+
+  ProductTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+
+  ProductTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service:
+                - ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ProductServiceAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:Scan
+                  - dynamodb:UpdateItem
+                Resource: !GetAtt ProductTable.Arn
+
+  ProductTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Cpu: !Ref TaskCpu
+      ExecutionRoleArn: !GetAtt ProductTaskExecutionRole.Arn
+      Family: product-service-task
+      Memory: !Ref TaskMemory
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      TaskRoleArn: !GetAtt ProductTaskRole.Arn
+      ContainerDefinitions:
+        - Name: product-service
+          Image: !Ref ContainerImage
+          PortMappings:
+            - ContainerPort: !Ref ContainerPort
+              Protocol: tcp
+          Environment:
+            - Name: SPRING_PROFILES_ACTIVE
+              Value: aws
+            - Name: SERVER_PORT
+              Value: !Ref ContainerPort
+            - Name: AWS_REGION
+              Value: !Ref AWS::Region
+            - Name: AWS_DYNAMODB_TABLE_NAME
+              Value: !Ref ProductTable
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref ProductServiceLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: product-service
+
+  ProductService:
+    Type: AWS::ECS::Service
+    DependsOn: ProductHttpListener
+    Properties:
+      Cluster: !Ref ProductCluster
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      TaskDefinition: !Ref ProductTaskDefinition
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref ProductServiceSecurityGroup
+          Subnets:
+            - !Ref ProductPrivateSubnetA
+            - !Ref ProductPrivateSubnetB
+      LoadBalancers:
+        - ContainerName: product-service
+          ContainerPort: !Ref ContainerPort
+          TargetGroupArn: !Ref ProductTargetGroup
+      DeploymentConfiguration:
+        MinimumHealthyPercent: 50
+        MaximumPercent: 200
+
+Outputs:
+  ProductVpcId:
+    Description: ID of the shared Product VPC
+    Value: !Ref ProductVpc
+  PublicSubnets:
+    Description: Public subnet IDs (comma separated)
+    Value: !Join [",", [!Ref ProductPublicSubnetA, !Ref ProductPublicSubnetB]]
+  PrivateSubnets:
+    Description: Private subnet IDs hosting ECS tasks
+    Value: !Join [",", [!Ref ProductPrivateSubnetA, !Ref ProductPrivateSubnetB]]
+  LoadBalancerDNS:
+    Description: DNS name for the Product Service ALB
+    Value: !GetAtt ProductLoadBalancer.DNSName
+  ProductTableOutputName:
+    Description: DynamoDB table name backing the Product service
+    Value: !Ref ProductTable
+  EcsClusterName:
+    Description: ECS cluster running the Product service
+    Value: !Ref ProductCluster
+  EcsServiceName:
+    Description: ECS service resource name
+    Value: !Ref ProductService

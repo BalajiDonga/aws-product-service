@@ -1,0 +1,14 @@
+version = 0.1
+
+[default.deploy.parameters]
+stack_name = "product-service"
+resolve_s3 = true
+s3_prefix = "product-service"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+disable_rollback = true
+image_repositories = []
+parameter_overrides = "ContainerImage=\"324674676323.dkr.ecr.us-east-1.amazonaws.com/product-service:latest\" ContainerPort=\"8080\" DesiredCount=\"2\" TaskCpu=\"512\" TaskMemory=\"1024\" ProductTableName=\"product-service-table\" VpcCidr=\"10.0.0.0/16\" PublicSubnetACidr=\"10.0.10.0/24\" PublicSubnetBCidr=\"10.0.11.0/24\" PrivateSubnetACidr=\"10.0.1.0/24\" PrivateSubnetBCidr=\"10.0.2.0/24\" HealthCheckPath=\"/actuator/health\""
+
+[default.global.parameters]
+region = "us-east-1"

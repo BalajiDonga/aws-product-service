@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: product-service
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+
+aws:
+  region: us-east-1
+  dynamodb:
+    table-name: product-records
+  sqs:
+    queue-url: https://sqs.us-east-1.amazonaws.com/123456789012/product-events
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

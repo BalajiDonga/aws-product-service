@@ -1,0 +1,270 @@
+bdonga@L-HYDQ01BNCLW-M aws-product-service %  sam deploy --guided
+
+Configuring SAM deploy
+======================
+
+        Looking for config file [samconfig.toml] :  Found
+        Reading default arguments  :  Success
+
+        Setting default arguments for 'sam deploy'
+        =========================================
+        Stack Name [product-service]: 
+        AWS Region [us-east-1]: 
+        Parameter ContainerImage [324674676323.dkr.ecr.us-east-1.amazonaws.com/product-service:latest]: 
+        Parameter ContainerPort [8080]: 
+        Parameter DesiredCount [2]: 
+        Parameter TaskCpu [512]: 
+        Parameter TaskMemory [1024]: 
+        Parameter ProductTableName [product-service-table]: 
+        Parameter VpcCidr [10.0.0.0/16]: 
+        Parameter PublicSubnetACidr [10.0.10.0/24]: 
+        Parameter PublicSubnetBCidr [10.0.11.0/24]: 
+        Parameter PrivateSubnetACidr [10.0.1.0/24]: 
+        Parameter PrivateSubnetBCidr [10.0.2.0/24]: 
+        Parameter HealthCheckPath [/actuator/health]: 
+        #Shows you resources changes to be deployed and require a 'Y' to initiate deploy
+        Confirm changes before deploy [Y/n]: y
+        #SAM needs permission to be able to create roles to connect to the resources in your template
+        Allow SAM CLI IAM role creation [Y/n]: y
+        #Preserves the state of previously provisioned resources when an operation fails
+        Disable rollback [Y/n]: y
+        Save arguments to configuration file [Y/n]: y
+        SAM configuration file [samconfig.toml]: 
+        SAM configuration environment [default]: 
+
+        Looking for resources needed for deployment:
+
+        Managed S3 bucket: aws-sam-cli-managed-default-samclisourcebucket-teazyboh875r
+        Auto resolution of buckets can be turned off by setting resolve_s3=False
+        To use a specific S3 bucket, set --s3-bucket=<bucket_name>
+        Above settings can be stored in samconfig.toml
+                                                                                                                                                                       
+        Parameter "region=us-east-1" in [default.deploy.parameters] is defined as a global parameter [default.global.parameters].                                      
+        This parameter will be only saved under [default.global.parameters] in /Users/bdonga/IdeaProjects/aws-product-service/samconfig.toml.                          
+
+        Saved arguments to config file
+        Running 'sam deploy' for future deployments will use the parameters saved above.
+        The above parameters can be changed by modifying samconfig.toml
+        Learn more about samconfig.toml syntax at 
+        https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-config.html
+
+
+        Deploying with following values                                                                                                                                
+        ===============================                                                                                                                                
+        Stack name                   : product-service
+        Region                       : us-east-1
+        Confirm changeset            : True
+        Disable rollback             : True
+        Deployment s3 bucket         : aws-sam-cli-managed-default-samclisourcebucket-teazyboh875r
+        Capabilities                 : ["CAPABILITY_IAM"]
+        Parameter overrides          : {"ContainerImage": "324674676323.dkr.ecr.us-east-1.amazonaws.com/product-service:latest", "ContainerPort": "8080", "DesiredCount": "2", "TaskCpu": "512", "TaskMemory": "1024", "ProductTableName": "product-service-table", "VpcCidr": "10.0.0.0/16", "PublicSubnetACidr": "10.0.10.0/24", "PublicSubnetBCidr": "10.0.11.0/24", "PrivateSubnetACidr": "10.0.1.0/24", "PrivateSubnetBCidr": "10.0.2.0/24", "HealthCheckPath": "/actuator/health"}
+        Signing Profiles             : {}
+
+Initiating deployment                                                                                                                                                  
+=====================                                                                                                                                                  
+                                                                                                                                                                       
+                                                                                                                                                                       
+        File with same data already exists at product-service/3a4a0302e3addf44f9af98c854a88209.template, skipping upload                                               
+
+
+Waiting for changeset to be created..
+
+CloudFormation stack changeset
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+Operation                                LogicalResourceId                        ResourceType                             Replacement                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
++ Add                                    ProductCluster                           AWS::ECS::Cluster                        N/A                                    
++ Add                                    ProductHttpListener                      AWS::ElasticLoadBalancingV2::Listener    N/A                                    
++ Add                                    ProductInternetGateway                   AWS::EC2::InternetGateway                N/A                                    
++ Add                                    ProductLoadBalancerSecurityGroup         AWS::EC2::SecurityGroup                  N/A                                    
++ Add                                    ProductLoadBalancer                      AWS::ElasticLoadBalancingV2::LoadBalan   N/A                                    
+                                                                                  cer                                                                             
++ Add                                    ProductNatEip                            AWS::EC2::EIP                            N/A                                    
++ Add                                    ProductNatGateway                        AWS::EC2::NatGateway                     N/A                                    
++ Add                                    ProductPrivateRouteTable                 AWS::EC2::RouteTable                     N/A                                    
++ Add                                    ProductPrivateRoute                      AWS::EC2::Route                          N/A                                    
++ Add                                    ProductPrivateSubnetARouteTableAssocia   AWS::EC2::SubnetRouteTableAssociation    N/A                                    
+                                         tion                                                                                                                     
++ Add                                    ProductPrivateSubnetA                    AWS::EC2::Subnet                         N/A                                    
++ Add                                    ProductPrivateSubnetBRouteTableAssocia   AWS::EC2::SubnetRouteTableAssociation    N/A                                    
+                                         tion                                                                                                                     
++ Add                                    ProductPrivateSubnetB                    AWS::EC2::Subnet                         N/A                                    
++ Add                                    ProductPublicRouteTable                  AWS::EC2::RouteTable                     N/A                                    
++ Add                                    ProductPublicRoute                       AWS::EC2::Route                          N/A                                    
++ Add                                    ProductPublicSubnetARouteTableAssociat   AWS::EC2::SubnetRouteTableAssociation    N/A                                    
+                                         ion                                                                                                                      
++ Add                                    ProductPublicSubnetA                     AWS::EC2::Subnet                         N/A                                    
++ Add                                    ProductPublicSubnetBRouteTableAssociat   AWS::EC2::SubnetRouteTableAssociation    N/A                                    
+                                         ion                                                                                                                      
++ Add                                    ProductPublicSubnetB                     AWS::EC2::Subnet                         N/A                                    
++ Add                                    ProductServiceLogGroup                   AWS::Logs::LogGroup                      N/A                                    
++ Add                                    ProductServiceSecurityGroup              AWS::EC2::SecurityGroup                  N/A                                    
++ Add                                    ProductService                           AWS::ECS::Service                        N/A                                    
++ Add                                    ProductTable                             AWS::DynamoDB::Table                     N/A                                    
++ Add                                    ProductTargetGroup                       AWS::ElasticLoadBalancingV2::TargetGro   N/A                                    
+                                                                                  up                                                                              
++ Add                                    ProductTaskDefinition                    AWS::ECS::TaskDefinition                 N/A                                    
++ Add                                    ProductTaskExecutionRole                 AWS::IAM::Role                           N/A                                    
++ Add                                    ProductTaskRole                          AWS::IAM::Role                           N/A                                    
++ Add                                    ProductVpcGatewayAttachment              AWS::EC2::VPCGatewayAttachment           N/A                                    
++ Add                                    ProductVpc                               AWS::EC2::VPC                            N/A                                    
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                       
+
+Changeset created successfully. arn:aws:cloudformation:us-east-1:324674676323:changeSet/samcli-deploy1770197200/a11c9536-9131-4548-9a68-a92e79123115
+
+
+Previewing CloudFormation changeset before deployment                                                                                                                  
+======================================================
+Deploy this changeset? [y/N]: y
+
+2026-02-04 01:27:03 - Waiting for stack create/update to complete
+
+CloudFormation events from stack operations (refresh every 5.0 seconds)
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ResourceStatus                           ResourceType                             LogicalResourceId                        ResourceStatusReason                   
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+CREATE_IN_PROGRESS                       AWS::CloudFormation::Stack               product-service                          User Initiated                         
+CREATE_IN_PROGRESS                       AWS::ECS::Cluster                        ProductCluster                           -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::InternetGateway                ProductInternetGateway                   -                                      
+CREATE_IN_PROGRESS                       AWS::DynamoDB::Table                     ProductTable                             -                                      
+CREATE_IN_PROGRESS                       AWS::Logs::LogGroup                      ProductServiceLogGroup                   -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::VPC                            ProductVpc                               -                                      
+CREATE_IN_PROGRESS                       AWS::IAM::Role                           ProductTaskExecutionRole                 -                                      
+CREATE_IN_PROGRESS                       AWS::Logs::LogGroup                      ProductServiceLogGroup                   Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::IAM::Role                           ProductTaskExecutionRole                 Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::InternetGateway                ProductInternetGateway                   Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::ECS::Cluster                        ProductCluster                           Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::DynamoDB::Table                     ProductTable                             Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::VPC                            ProductVpc                               Resource creation Initiated            
+CREATE_COMPLETE                          AWS::ECS::Cluster                        ProductCluster                           -                                      
+CREATE_COMPLETE                          AWS::Logs::LogGroup                      ProductServiceLogGroup                   -                                      
+CREATE_COMPLETE                          AWS::EC2::VPC                            ProductVpc                               -                                      
+CREATE_COMPLETE                          AWS::DynamoDB::Table                     ProductTable                             -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::SecurityGroup                  ProductLoadBalancerSecurityGroup         -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPrivateSubnetB                    -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::RouteTable                     ProductPrivateRouteTable                 -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::RouteTable                     ProductPublicRouteTable                  -                                      
+CREATE_IN_PROGRESS                       AWS::ElasticLoadBalancingV2::TargetGro   ProductTargetGroup                       -                                      
+                                         up                                                                                                                       
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPublicSubnetB                     -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPrivateSubnetA                    -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPublicSubnetA                     -                                      
+CREATE_IN_PROGRESS                       AWS::ElasticLoadBalancingV2::TargetGro   ProductTargetGroup                       Resource creation Initiated            
+                                         up                                                                                                                       
+CREATE_IN_PROGRESS                       AWS::IAM::Role                           ProductTaskRole                          -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::RouteTable                     ProductPrivateRouteTable                 Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPublicSubnetB                     Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPrivateSubnetB                    Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPublicSubnetA                     Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::RouteTable                     ProductPublicRouteTable                  Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::IAM::Role                           ProductTaskRole                          Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::SecurityGroup                  ProductLoadBalancerSecurityGroup         Resource creation Initiated            
+CREATE_COMPLETE                          AWS::EC2::InternetGateway                ProductInternetGateway                   -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::VPCGatewayAttachment           ProductVpcGatewayAttachment              -                                      
+CREATE_COMPLETE                          AWS::IAM::Role                           ProductTaskExecutionRole                 -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::EIP                            ProductNatEip                            -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::VPCGatewayAttachment           ProductVpcGatewayAttachment              Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::Subnet                         ProductPrivateSubnetA                    Resource creation Initiated            
+CREATE_COMPLETE                          AWS::EC2::Subnet                         ProductPrivateSubnetB                    -                                      
+CREATE_COMPLETE                          AWS::EC2::Subnet                         ProductPublicSubnetB                     -                                      
+CREATE_COMPLETE                          AWS::EC2::Subnet                         ProductPublicSubnetA                     -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::EIP                            ProductNatEip                            Resource creation Initiated            
+CREATE_COMPLETE                          AWS::EC2::VPCGatewayAttachment           ProductVpcGatewayAttachment              -                                      
+CREATE_COMPLETE                          AWS::EC2::Subnet                         ProductPrivateSubnetA                    -                                      
+CREATE_COMPLETE                          AWS::EC2::SecurityGroup                  ProductLoadBalancerSecurityGroup         -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::SecurityGroup                  ProductServiceSecurityGroup              -                                      
+CREATE_IN_PROGRESS                       AWS::ElasticLoadBalancingV2::LoadBalan   ProductLoadBalancer                      -                                      
+                                         cer                                                                                                                      
+CREATE_COMPLETE                          AWS::EC2::RouteTable                     ProductPublicRouteTable                  -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::Route                          ProductPublicRoute                       -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPublicSubnetBRouteTableAssociat   -                                      
+                                                                                  ion                                                                             
+CREATE_IN_PROGRESS                       AWS::ElasticLoadBalancingV2::LoadBalan   ProductLoadBalancer                      Resource creation Initiated            
+                                         cer                                                                                                                      
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPublicSubnetARouteTableAssociat   -                                      
+                                                                                  ion                                                                             
+CREATE_IN_PROGRESS                       AWS::EC2::SecurityGroup                  ProductServiceSecurityGroup              Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::Route                          ProductPublicRoute                       Resource creation Initiated            
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPublicSubnetARouteTableAssociat   Resource creation Initiated            
+                                                                                  ion                                                                             
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPublicSubnetBRouteTableAssociat   Resource creation Initiated            
+                                                                                  ion                                                                             
+CREATE_COMPLETE                          AWS::EC2::Route                          ProductPublicRoute                       -                                      
+CREATE_COMPLETE                          AWS::ElasticLoadBalancingV2::TargetGro   ProductTargetGroup                       -                                      
+                                         up                                                                                                                       
+CREATE_COMPLETE                          AWS::EC2::RouteTable                     ProductPrivateRouteTable                 -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPrivateSubnetBRouteTableAssocia   -                                      
+                                                                                  tion                                                                            
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPrivateSubnetARouteTableAssocia   -                                      
+                                                                                  tion                                                                            
+CREATE_COMPLETE                          AWS::IAM::Role                           ProductTaskRole                          -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPrivateSubnetBRouteTableAssocia   Resource creation Initiated            
+                                                                                  tion                                                                            
+CREATE_IN_PROGRESS                       AWS::EC2::SubnetRouteTableAssociation    ProductPrivateSubnetARouteTableAssocia   Resource creation Initiated            
+                                                                                  tion                                                                            
+CREATE_IN_PROGRESS                       AWS::ECS::TaskDefinition                 ProductTaskDefinition                    -                                      
+CREATE_COMPLETE                          AWS::EC2::SubnetRouteTableAssociation    ProductPrivateSubnetARouteTableAssocia   -                                      
+                                                                                  tion                                                                            
+CREATE_COMPLETE                          AWS::EC2::SecurityGroup                  ProductServiceSecurityGroup              -                                      
+CREATE_IN_PROGRESS                       AWS::ECS::TaskDefinition                 ProductTaskDefinition                    Resource creation Initiated            
+CREATE_COMPLETE                          AWS::EC2::EIP                            ProductNatEip                            -                                      
+CREATE_COMPLETE                          AWS::ECS::TaskDefinition                 ProductTaskDefinition                    -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::NatGateway                     ProductNatGateway                        -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::NatGateway                     ProductNatGateway                        Resource creation Initiated            
+CREATE_COMPLETE                          AWS::EC2::SubnetRouteTableAssociation    ProductPublicSubnetARouteTableAssociat   -                                      
+                                                                                  ion                                                                             
+CREATE_COMPLETE                          AWS::EC2::SubnetRouteTableAssociation    ProductPublicSubnetBRouteTableAssociat   -                                      
+                                                                                  ion                                                                             
+CREATE_COMPLETE                          AWS::EC2::SubnetRouteTableAssociation    ProductPrivateSubnetBRouteTableAssocia   -                                      
+                                                                                  tion                                                                            
+CREATE_COMPLETE                          AWS::EC2::NatGateway                     ProductNatGateway                        -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::Route                          ProductPrivateRoute                      -                                      
+CREATE_IN_PROGRESS                       AWS::EC2::Route                          ProductPrivateRoute                      Resource creation Initiated            
+CREATE_COMPLETE                          AWS::EC2::Route                          ProductPrivateRoute                      -                                      
+CREATE_COMPLETE                          AWS::ElasticLoadBalancingV2::LoadBalan   ProductLoadBalancer                      -                                      
+                                         cer                                                                                                                      
+CREATE_IN_PROGRESS                       AWS::ElasticLoadBalancingV2::Listener    ProductHttpListener                      -                                      
+CREATE_IN_PROGRESS                       AWS::ElasticLoadBalancingV2::Listener    ProductHttpListener                      Resource creation Initiated            
+CREATE_COMPLETE                          AWS::ElasticLoadBalancingV2::Listener    ProductHttpListener                      -                                      
+CREATE_IN_PROGRESS                       AWS::ECS::Service                        ProductService                           -                                      
+CREATE_IN_PROGRESS                       AWS::ECS::Service                        ProductService                           Resource creation Initiated            
+CREATE_COMPLETE                          AWS::ECS::Service                        ProductService                           -                                      
+CREATE_COMPLETE                          AWS::CloudFormation::Stack               product-service                          -                                      
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                       
+CloudFormation outputs from deployed stack
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Outputs                                                                                                                                                            
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Key                 PrivateSubnets                                                                                                                                 
+Description         Private subnet IDs hosting ECS tasks                                                                                                           
+Value               subnet-0ca87e67394c95015,subnet-082b739f881ec082f                                                                                              
+
+Key                 ProductVpcId                                                                                                                                   
+Description         ID of the shared Product VPC                                                                                                                   
+Value               vpc-0fb0ddc0feabb7f25                                                                                                                          
+
+Key                 PublicSubnets                                                                                                                                  
+Description         Public subnet IDs (comma separated)                                                                                                            
+Value               subnet-062d7c289ff78bcb3,subnet-05aa568c4ab9baae1                                                                                              
+
+Key                 LoadBalancerDNS                                                                                                                                
+Description         DNS name for the Product Service ALB                                                                                                           
+Value               product-service-alb-2107059937.us-east-1.elb.amazonaws.com                                                                                     
+
+Key                 EcsClusterName                                                                                                                                 
+Description         ECS cluster running the Product service                                                                                                        
+Value               product-service-cluster                                                                                                                        
+
+Key                 ProductTableOutputName                                                                                                                         
+Description         DynamoDB table name backing the Product service                                                                                                
+Value               product-service-table                                                                                                                          
+
+Key                 EcsServiceName                                                                                                                                 
+Description         ECS service resource name                                                                                                                      
+Value               arn:aws:ecs:us-east-1:324674676323:service/product-service-cluster/product-service-ProductService-DtEAY1Oyv6WA                                 
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+                                                                                                                                                                       
+
+Successfully created/updated stack - product-service in us-east-1
